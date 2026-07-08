@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geolocation Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #fcfaf8 0%, #f3ece8 100%);
+            color: #4a3b32;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-top: 10px solid #800020;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(128, 0, 32, 0.08), 0 5px 15px rgba(74, 59, 50, 0.04);
+            width: 100%;
+            max-width: 550px;
+            padding: 35px;
+            box-sizing: border-box;
+            transition: transform 0.3s ease;
+        }
+
+        .header-profile {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #eedcd3;
+        }
+
+        .header-profile h3 {
+            margin: 6px 0;
+            color: #614e43;
+            font-size: 1.05rem;
+            letter-spacing: 0.5px;
+        }
+
+        .header-profile h3:first-child {
+            color: #800020;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            gap: 12px;
+            margin-bottom: 35px;
+        }
+
+        .input-group {
+            position: relative;
+            flex: 1;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            border: 2px solid #eedcd3;
+            border-radius: 10px;
+            font-size: 1rem;
+            color: #4a3b32;
+            background-color: #fdfcfb;
+            outline: none;
+            box-sizing: border-box;
+            transition: all 0.25s ease;
+        }
+
+        .input-group input:focus {
+            border-color: #800020;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(128, 0, 32, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            fill: #a38f83;
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+            transition: fill 0.25s ease;
+        }
+
+        .input-group input:focus + .input-icon {
+            fill: #800020;
+        }
+
+        .search-wrapper button {
+            background-color: #800020;
+            color: #ffffff;
+            border: none;
+            padding: 0 28px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(128, 0, 32, 0.2);
+        }
+
+        .search-wrapper button:hover {
+            background-color: #5c0017;
+            box-shadow: 0 6px 16px rgba(128, 0, 32, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .search-wrapper button:active {
+            transform: translateY(1px);
+        }
+
+        .result-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #800020;
+            margin: 0 0 18px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-title svg {
+            fill: #800020;
+            width: 18px;
+            height: 18px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 480px) {
+            .result-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .full-width {
+                grid-column: span 2;
+            }
+        }
+
+        .result-card-item {
+            background-color: #fdfbf9;
+            border: 1px solid #eedcd3;
+            border-left: 4px solid #a38f83;
+            border-radius: 8px;
+            padding: 14px 16px;
+            transition: all 0.2s ease;
+        }
+
+        .result-card-item:hover {
+            border-left-color: #800020;
+            background-color: #fffdfb;
+            transform: translateX(2px);
+        }
+
+        .result-card-item strong {
+            color: #800020;
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 4px;
+        }
+
+        .result-card-item span {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #4a3b32;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-profile">
+            <h3>Lailansyahda Azalia</h3>
+            <h3>NIM : 20240140250</h3>
+        </div>
+
+        <div class="search-wrapper">
+            <div class="input-group">
+                <input type="text" id="input-kota" placeholder="Masukkan nama kota...">
+                <svg class="input-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            </div>
+            <button id="btn-cari">CARI</button>
+        </div>
+
+        <h4 class="result-title">
+            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            Hasil Geokoding
+        </h4>
+        
+        <div class="result-grid">
+            <div class="result-card-item full-width">
+                <strong>Place Name ID</strong>
+                <span id="place-name">-</span>
+            </div>
+            <div class="result-card-item">
+                <strong>Kota</strong>
+                <span id="lokasi">-</span>
+            </div>
+            <div class="result-card-item">
+                <strong>Tipe</strong>
+                <span id="tipe">-</span>
+            </div>
+            <div class="result-card-item full-width">
+                <strong>Koordinat</strong>
+                <span id="koordinat">-</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $("#btn-cari").click(function() {
+                const kota = $("#input-kota").val().trim();
+                
+                if (kota === "") {
+                    alert("Silakan masukkan nama kota terlebih dahulu!");
+                    return;
+                }
+
+                const urlapi = "https://api.maptiler.com/geocoding/" + encodeURIComponent(kota) + ".json?key=0VeLxZXCQBK7dhriRu3g";
+
+                $.ajax({
+                    url: urlapi,
+                    method: "GET",
+                    success: function(data) {
+                        console.log(data);
+                        
+                        if (data.features && data.features.length > 0) {
+                            let result = data.features[0]; 
+
+                            for (let i = 0; i < data.features.length; i++) {
+                                let feat = data.features[i];
+                                if (feat.text.toLowerCase() === kota.toLowerCase() && !feat.place_type.includes("region")) {
+                                    result = feat;
+                                    break;
+                                }
+                            }
+
+                            let placeNameId = result.id || "-";
+                            let namaKota = result.text || "-";
+                            let tipeName = result.place_type ? result.place_type.join(", ") : "-";
+                            let koordinat = result.center ? `Long: ${result.center[0]}, Lat: ${result.center[1]}` : "-";
+
+                            $("#place-name").text(placeNameId);
+                            $("#lokasi").text(namaKota);
+                            $("#tipe").text(tipeName);
+                            $("#koordinat").text(koordinat);
+                        } else {
+                            alert("Kota tidak ditemukan. Silakan coba kata kunci lain.");
+                            clearResults();
+                        }
+                    },
+                    error: function(error) {
+                        console.log("Error:", error);
+                        alert("Terjadi kesalahan saat mengambil data.");
+                        clearResults();
+                    }
+                });
+            });
+
+            function clearResults() {
+                $("#place-name").text("-");
+                $("#lokasi").text("-");
+                $("#tipe").text("-");
+                $("#koordinat").text("-");
+            }
+        });
+    </script>
+</body>
+</html>
